@@ -1,0 +1,16 @@
+# Excerpt from USGS PHREEQC v3 database phreeqc.dat
+# Source: repos/phreeqc3/database/phreeqc.dat (phreeqc-dev/phreeqc3, commit ad051df9e511c5d3636386b4cf19fa0f8dd1903d)
+# Phase definitions used by the aCSF simulator.
+
+Hydroxyapatite
+	Ca5(PO4)3OH + 4 H+ = H2O + 3 HPO4-2 + 5 Ca+2
+	-log_k -3.421
+	-delta_h -36.155 kcal
+	-Vm 128.9
+
+Fluorite
+	CaF2 = Ca+2 + 2 F-
+	-log_k -10.61; -delta_h 10.6
+	-analytic 57.313 0 -3495 -22.714 # Strübel, 1965, NJbM,M 83-95; Henry, 2018, PhD, Colorado School of Mines.
+	-Vm 15.7
+

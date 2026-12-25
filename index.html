@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>feisttech.com — aCSF CaF₂ Equilibrium Simulator</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-highest": "#d5e3fc",
+            "on-secondary-fixed": "#00201d",
+            "on-tertiary-container": "#fffbff",
+            "tertiary-fixed-dim": "#ffb875",
+            "on-surface-variant": "#3f4850",
+            "on-error-container": "#93000a",
+            "secondary-container": "#99efe5",
+            "primary-fixed-dim": "#93ccff",
+            "inverse-on-surface": "#eaf1ff",
+            "error-container": "#ffdad6",
+            "secondary-fixed": "#9cf2e8",
+            "on-background": "#0d1c2e",
+            "tertiary": "#894d00",
+            "on-secondary-fixed-variant": "#00504a",
+            "outline-variant": "#bfc7d2",
+            "surface-bright": "#f8f9ff",
+            "surface-container": "#e6eeff",
+            "on-tertiary": "#ffffff",
+            "surface-variant": "#d5e3fc",
+            "surface-container-low": "#eff4ff",
+            "on-primary": "#ffffff",
+            "surface": "#f8f9ff",
+            "tertiary-fixed": "#ffdcc0",
+            "on-secondary-container": "#006f67",
+            "on-surface": "#0d1c2e",
+            "on-tertiary-fixed-variant": "#6b3b00",
+            "on-primary-container": "#fdfcff",
+            "surface-dim": "#ccdbf3",
+            "surface-container-lowest": "#ffffff",
+            "outline": "#707881",
+            "secondary-fixed-dim": "#80d5cb",
+            "on-secondary": "#ffffff",
+            "surface-tint": "#006398",
+            "secondary": "#006a63",
+            "on-error": "#ffffff",
+            "primary-container": "#007bb9",
+            "inverse-primary": "#93ccff",
+            "error": "#ba1a1a",
+            "surface-container-high": "#dce9ff",
+            "on-primary-fixed": "#001d31",
+            "tertiary-container": "#ac6200",
+            "inverse-surface": "#233144",
+            "on-tertiary-fixed": "#2d1600",
+            "on-primary-fixed-variant": "#004b73",
+            "primary-fixed": "#cce5ff",
+            "primary": "#006194",
+            "background": "#f8f9ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-md": "0.75rem",
+            "space-lg": "1rem",
+            "space-xl": "1.5rem",
+            "gutter": "0.75rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "margin": "1.25rem"
+          },
+          "fontFamily": {
+            "body-md": ["Inter"],
+            "label-sm": ["JetBrains Mono"],
+            "headline-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "readout-md": ["JetBrains Mono"],
+            "headline-lg": ["Inter"],
+            "label-md": ["JetBrains Mono"],
+            "title-md": ["Inter"],
+            "headline-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "readout-lg": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "readout-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "title-md": ["15px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["26px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "readout-lg": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .tech-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(191, 199, 210, 0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(191, 199, 210, 0.28) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      border-radius: 2px;
+      background: #d5e3fc;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 2px;
+      background: #006194;
+      cursor: pointer;
+      border: 1px solid #ffffff;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 2px;
+      background: #006194;
+      cursor: pointer;
+      border: 1px solid #ffffff;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-30 docked full-width bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline">
+<div class="flex justify-between items-center w-full px-margin max-w-full mx-auto h-14">
+<!-- Left: Brand + Nav -->
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2.5">
+<span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-primary text-on-primary font-label-sm text-label-sm">FT</span>
+<span class="text-title-md font-title-md text-on-surface dark:text-inverse-on-surface tracking-tight font-bold">feisttech.com — aCSF CaF₂ Equilibrium Simulator</span>
+</div>
+<nav class="hidden md:flex items-center gap-5 ml-2">
+<a class="text-label-md font-label-md border-b-2 border-primary dark:border-inverse-primary text-primary dark:text-inverse-primary pb-1 font-semibold" href="#simulator">Simulator</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-surface-variant pb-1 hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface px-1.5 py-0.5 rounded-lg transition-colors" href="#phreeqc">PHREEQC v3 (phreeqc.dat)</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-surface-variant pb-1 hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface px-1.5 py-0.5 rounded-lg transition-colors" href="#repos">Integrated Repositories</a>
+</nav>
+</div>
+<!-- Right: Utility Actions -->
+<div class="flex items-center gap-2">
+<button class="inline-flex items-center gap-1.5 bg-primary text-on-primary font-body-md text-body-md font-medium px-3 py-1.5 rounded-lg hover:bg-primary-container active:scale-95 transition-all duration-150" id="btn-export-csv" type="button">
+<span class="material-symbols-outlined text-[16px]" data-icon="download">download</span>
+<span>Export CSV</span>
+</button>
+<button class="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-150" id="btn-top-reset" title="Reset to Physiological aCSF" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="restart_alt">restart_alt</span>
+</button>
+<button class="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-150" id="btn-top-help" title="Thermodynamic Reference" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="help">help</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="tech-grid-bg px-margin py-space-lg">
+<div class="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+<!-- Left Parameter Control Panel (~360px / 4 cols on lg) -->
+<aside class="lg:col-span-4 xl:col-span-3 bg-surface-container-lowest border border-outline-variant rounded-lg flex flex-col">
+<div class="px-space-lg py-space-md border-b border-outline-variant flex items-center justify-between">
+<h2 class="font-label-md text-label-md uppercase text-on-surface font-semibold">Simulation Parameters</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">aCSF Matrix</span>
+</div>
+<div class="p-space-lg flex flex-col gap-5">
+<!-- Parameter 1: Calcium -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="font-body-sm text-body-sm font-medium text-on-surface" for="input-ca">Calcium (Ca²⁺)</label>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Range: 0.10–5.00</span>
+</div>
+<div class="relative flex items-center">
+<input class="w-full h-9 pl-3 pr-16 bg-surface-container-lowest border border-outline-variant rounded-lg font-readout-md text-readout-md tabular-nums text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/20 outline-none" id="input-ca" max="5.00" min="0.10" step="0.05" type="number" value="1.20"/>
+<span class="absolute right-3 font-label-sm text-label-sm text-on-surface-variant pointer-events-none">mmol/L</span>
+</div>
+<input class="w-full mt-1" id="slider-ca" max="5.00" min="0.10" step="0.05" type="range" value="1.20"/>
+</div>
+<!-- Parameter 2: Fluoride -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="font-body-sm text-body-sm font-medium text-on-surface" for="input-f">Fluoride (F⁻)</label>
+<span class="font-label-sm text-label-sm text-primary tabular-nums" id="readout-f-umol">2.63 µmol/L</span>
+</div>
+<div class="relative flex items-center">
+<input class="w-full h-9 pl-3 pr-14 bg-surface-container-lowest border border-outline-variant rounded-lg font-readout-md text-readout-md tabular-nums text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/20 outline-none" id="input-f" max="5.00" min="0.00" step="0.01" type="number" value="0.05"/>
+<span class="absolute right-3 font-label-sm text-label-sm text-on-surface-variant pointer-events-none">mg/L</span>
+</div>
+<input class="w-full mt-1" id="slider-f" max="5.00" min="0.00" step="0.01" type="range" value="0.05"/>
+</div>
+<!-- Parameter 3: pH -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="font-body-sm text-body-sm font-medium text-on-surface" for="input-ph">Solution pH</label>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Range: 6.50–8.00</span>
+</div>
+<div class="relative flex items-center">
+<input class="w-full h-9 pl-3 pr-12 bg-surface-container-lowest border border-outline-variant rounded-lg font-readout-md text-readout-md tabular-nums text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/20 outline-none" id="input-ph" max="8.00" min="6.50" step="0.01" type="number" value="7.32"/>
+<span class="absolute right-3 font-label-sm text-label-sm text-on-surface-variant pointer-events-none">pH</span>
+</div>
+<input class="w-full mt-1" id="slider-ph" max="8.00" min="6.50" step="0.01" type="range" value="7.32"/>
+</div>
+<!-- Parameter 4: Temperature -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="font-body-sm text-body-sm font-medium text-on-surface" for="input-temp">Temperature</label>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Range: 20.0–42.0</span>
+</div>
+<div class="relative flex items-center">
+<input class="w-full h-9 pl-3 pr-12 bg-surface-container-lowest border border-outline-variant rounded-lg font-readout-md text-readout-md tabular-nums text-on-surface focus:border-primary focus:ring-1 focus:ring-primary/20 outline-none" id="input-temp" max="42.0" min="20.0" step="0.5" type="number" value="37.0"/>
+<span class="absolute right-3 font-label-sm text-label-sm text-on-surface-variant pointer-events-none">°C</span>
+</div>
+<input class="w-full mt-1" id="slider-temp" max="42.0" min="20.0" step="0.5" type="range" value="37.0"/>
+</div>
+<!-- Background Electrolytes Note -->
+<div class="p-space-sm bg-surface-container-low border border-outline-variant rounded-lg">
+<div class="font-label-sm text-label-sm text-on-surface-variant">FIXED aCSF BACKGROUND</div>
+<div class="font-body-sm text-body-sm text-on-surface mt-0.5 tabular-nums">
+              Na⁺ 145 mM · K⁺ 3.0 mM · Mg²⁺ 0.8 mM · Cl⁻ 125 mM · HCO₃⁻ 24 mM · total P 0.5 mM
+            </div>
+</div>
+<!-- Action Buttons -->
+<div class="flex flex-col gap-2 pt-2 border-t border-outline-variant">
+<button class="w-full bg-primary text-on-primary font-body-md text-body-md font-medium py-2 px-4 rounded-lg hover:bg-primary-container active:scale-95 transition-all duration-150" id="btn-run" type="button">
+              Run Simulation
+            </button>
+<button class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md font-medium py-2 px-4 rounded-lg hover:bg-surface-container-low active:scale-95 transition-all duration-150" id="btn-reset" type="button">
+              Reset to Physiological aCSF
+            </button>
+</div>
+</div>
+</aside>
+<!-- Right Results Panel (8-9 cols on lg) -->
+<section class="lg:col-span-8 xl:col-span-9 flex flex-col gap-gutter">
+<!-- Top Row: Two Saturation Index (SI) Readout Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<!-- Card 1: Fluorite -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-space-lg flex flex-col justify-between gap-3">
+<div class="flex items-start justify-between gap-2">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Fluorite (CaF₂)</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">CaF₂ ⇌ Ca²⁺ + 2F⁻ · phreeqc.dat</p>
+</div>
+<span class="px-2 py-0.5 rounded-lg border font-label-sm text-label-sm uppercase bg-tertiary-fixed text-on-tertiary-fixed-variant border-tertiary-fixed-dim" id="badge-fluorite">
+                Undersaturated
+              </span>
+</div>
+<div class="flex items-baseline justify-between pt-2 border-t border-outline-variant">
+<span class="font-label-sm text-label-sm text-on-surface-variant">SATURATION INDEX (SI)</span>
+<span class="font-readout-lg text-readout-lg tabular-nums text-on-surface" id="si-fluorite">-2.84</span>
+</div>
+</div>
+<!-- Card 2: Hydroxyapatite -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-space-lg flex flex-col justify-between gap-3">
+<div class="flex items-start justify-between gap-2">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Hydroxyapatite (Ca₅(PO₄)₃OH)</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Ca₅(PO₄)₃OH + 4H⁺ ⇌ 5Ca²⁺ + 3HPO₄²⁻ + H₂O</p>
+</div>
+<span class="px-2 py-0.5 rounded-lg border font-label-sm text-label-sm uppercase bg-error-container text-on-error-container border-error/30" id="badge-hap">
+                Supersaturated
+              </span>
+</div>
+<div class="flex items-baseline justify-between pt-2 border-t border-outline-variant">
+<span class="font-label-sm text-label-sm text-on-surface-variant">SATURATION INDEX (SI)</span>
+<span class="font-readout-lg text-readout-lg tabular-nums text-on-surface" id="si-hap">+1.42</span>
+</div>
+</div>
+</div>
+<!-- Middle Section: Thermodynamic Summary Table -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<div class="px-space-lg py-space-md border-b border-outline-variant flex flex-wrap items-center justify-between gap-2">
+<h3 class="font-label-md text-label-md uppercase text-on-surface font-semibold">Thermodynamic Summary</h3>
+<div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-secondary-container/40 border border-secondary-fixed-dim">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-label-sm text-label-sm text-on-secondary-container" id="cache-status">Computed Live</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant tabular-nums" id="cache-hash">· #a8f4c2 · 37.0°C</span>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="px-space-lg py-2 font-label-sm text-label-sm uppercase text-on-surface-variant">Parameter / Phase</th>
+<th class="px-space-lg py-2 font-label-sm text-label-sm uppercase text-on-surface-variant text-right">log IAP</th>
+<th class="px-space-lg py-2 font-label-sm text-label-sm uppercase text-on-surface-variant text-right">log K(T)</th>
+<th class="px-space-lg py-2 font-label-sm text-label-sm uppercase text-on-surface-variant text-right">Value / SI</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant font-body-sm text-body-sm">
+<tr class="h-9 hover:bg-surface-container-low/50">
+<td class="px-space-lg py-2 font-medium text-on-surface">Ionic Strength (I)</td>
+<td class="px-space-lg py-2 font-readout-md text-readout-md text-right text-on-surface-variant tabular-nums">—</td>
+<td class="px-space-lg py-2 font-readout-md text-readout-md text-right text-on-surface-variant tabular-nums">—</td>
+<td class="px-space-lg py-2 font-readout-md text-readout-md text-right text-on-surface tabular-nums" id="tbl-ionic">0.1564 mol/L</td>
+</tr>
+<tr class="h-9 hover:bg-surface-container-low/50">
+<td class="px-space-lg py-2 font-medium text-on-surface">Fluorite (CaF₂)</td>
+<td class="px-space-lg py-2 font-readout-md text-readout-md text-right text-on-surface tabular-nums" id="tbl-f-iap">-13.44</td>
+<td class="px-space-lg py-2 font-readout-md text-readout-md text-right text-on-surface tabular-nums" id="tbl-f-k">-10.60</td>
+<td class="px-space-lg py-2 font-readout-md text-readout-md text-right font-semibold text-on-surface tabular-nums" id="tbl-f-si">-2.84</td>
+</tr>
+<tr class="h-9 hover:bg-surface-container-low/50">
+<td class="px-space-lg py-2 font-medium text-on-surface">Hydroxyapatite (Ca₅(PO₄)₃OH)</td>
+<td class="px-space-lg py-2 font-readout-md text-readout-md text-right text-on-surface tabular-nums" id="tbl-hap-iap">-2.00</td>
+<td class="px-space-lg py-2 font-readout-md text-readout-md text-right text-on-surface tabular-nums" id="tbl-hap-k">-3.42</td>
+<td class="px-space-lg py-2 font-readout-md text-readout-md text-right font-semibold text-on-surface tabular-nums" id="tbl-hap-si">+1.42</td>
+</tr>
+<tr class="h-9 hover:bg-surface-container-low/50">
+<td class="px-space-lg py-2 font-medium text-on-surface">Solution pH &amp; Temperature</td>
+<td class="px-space-lg py-2 font-readout-md text-readout-md text-right text-on-surface-variant tabular-nums">—</td>
+<td class="px-space-lg py-2 font-readout-md text-readout-md text-right text-on-surface-variant tabular-nums">—</td>
+<td class="px-space-lg py-2 font-readout-md text-readout-md text-right text-on-surface tabular-nums" id="tbl-pht">pH 7.32 · 37.0 °C</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Bottom Section: Reference Chart Area -->
+<div id="phreeqc"></div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-space-lg flex flex-col gap-3">
+<div class="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant pb-space-sm">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Saturation Index (SI) vs. Fluoride Concentration (F⁻)</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Isothermal sweep at current Ca²⁺, pH, and Temperature</p>
+</div>
+<div class="flex items-center gap-4 font-label-sm text-label-sm">
+<span class="inline-flex items-center gap-1.5 text-on-surface">
+<span class="w-3 h-0.5 bg-primary inline-block"></span> Fluorite (CaF₂)
+              </span>
+<span class="inline-flex items-center gap-1.5 text-on-surface">
+<span class="w-3 h-0.5 bg-secondary inline-block"></span> Hydroxyapatite
+              </span>
+<span class="inline-flex items-center gap-1.5 text-on-surface-variant">
+<span class="w-3 h-0.5 border-t border-dashed border-outline inline-block"></span> SI = 0.0 (Equilibrium)
+              </span>
+</div>
+</div>
+<div class="w-full overflow-x-auto">
+<svg aria-label="Saturation Index vs Fluoride Concentration" class="w-full h-auto min-w-[540px] select-none" id="si-chart" viewbox="0 0 760 280">
+<!-- Plot area: x from 64 to 730 (width 666), y from 20 to 232 (height 212) -->
+<!-- Y range: -5.0 to +3.0 (span 8.0) -> y(si) = 20 + (3.0 - si) / 8.0 * 212 -->
+<!-- X range: 0.0 to 5.0 mg/L -> x(f) = 64 + (f / 5.0) * 666 -->
+<!-- Horizontal Grid Lines -->
+<g stroke="#e6eeff" stroke-width="1">
+<line x1="64" x2="730" y1="20" y2="20"></line>
+<line x1="64" x2="730" y1="46.5" y2="46.5"></line>
+<line x1="64" x2="730" y1="73" y2="73"></line>
+<line x1="64" x2="730" y1="126" y2="126"></line>
+<line x1="64" x2="730" y1="152.5" y2="152.5"></line>
+<line x1="64" x2="730" y1="179" y2="179"></line>
+<line x1="64" x2="730" y1="205.5" y2="205.5"></line>
+<line x1="64" x2="730" y1="232" y2="232"></line>
+</g>
+<!-- Vertical Grid Lines -->
+<g stroke="#e6eeff" stroke-width="1">
+<line x1="197.2" x2="197.2" y1="20" y2="232"></line>
+<line x1="330.4" x2="330.4" y1="20" y2="232"></line>
+<line x1="463.6" x2="463.6" y1="20" y2="232"></line>
+<line x1="596.8" x2="596.8" y1="20" y2="232"></line>
+<line x1="730" x2="730" y1="20" y2="232"></line>
+</g>
+<!-- SI = 0.0 Equilibrium Dashed Reference Line (y = 99.5) -->
+<line stroke="#707881" stroke-dasharray="5,4" stroke-width="1.25" x1="64" x2="730" y1="99.5" y2="99.5"></line>
+<text fill="#3f4850" font-family="JetBrains Mono" font-size="10" text-anchor="end" x="726" y="94">SI = 0.0 (Equilibrium)</text>
+<!-- Axes -->
+<line stroke="#bfc7d2" stroke-width="1" x1="64" x2="64" y1="20" y2="232"></line>
+<line stroke="#bfc7d2" stroke-width="1" x1="64" x2="730" y1="232" y2="232"></line>
+<!-- Y-Axis Labels -->
+<g fill="#3f4850" font-family="JetBrains Mono" font-size="11" text-anchor="end">
+<text x="56" y="24">+3.0</text>
+<text x="56" y="77">+1.0</text>
+<text x="56" y="103">0.0</text>
+<text x="56" y="130">-1.0</text>
+<text x="56" y="183">-3.0</text>
+<text x="56" y="236">-5.0</text>
+</g>
+<text fill="#3f4850" font-family="Inter" font-size="11" font-weight="500" text-anchor="middle" transform="rotate(-90 16 126)" x="16" y="126">Saturation Index (SI)</text>
+<!-- X-Axis Labels -->
+<g fill="#3f4850" font-family="JetBrains Mono" font-size="11" text-anchor="middle">
+<text x="64" y="248">0.0</text>
+<text x="197.2" y="248">1.0</text>
+<text x="330.4" y="248">2.0</text>
+<text x="463.6" y="248">3.0</text>
+<text x="596.8" y="248">4.0</text>
+<text x="730" y="248">5.0</text>
+</g>
+<text fill="#3f4850" font-family="Inter" font-size="11" font-weight="500" text-anchor="middle" x="397" y="270">Fluoride Concentration, F⁻ (mg/L)</text>
+<!-- Curves -->
+<path d="" fill="none" id="curve-hap" stroke="#006a63" stroke-width="2"></path>
+<path d="" fill="none" id="curve-fluorite" stroke="#006194" stroke-width="2"></path>
+<!-- Operating Point Vertical Guide & Markers -->
+<line id="op-guide" opacity="0.5" stroke="#006194" stroke-dasharray="2,3" stroke-width="1" x1="70.66" x2="70.66" y1="20" y2="232"></line>
+<circle cx="70.66" cy="61.9" fill="#006a63" id="marker-hap" r="4.5" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="70.66" cy="174.8" fill="#006194" id="marker-fluorite" r="4.5" stroke="#ffffff" stroke-width="1.5"></circle>
+</svg>
+</div>
+</div>
+</section>
+</div>
+
+<!-- Integrated Repositories -->
+<section class="tech-grid-bg px-margin pb-space-lg" id="repos">
+<div class="max-w-[1440px] mx-auto flex flex-col gap-gutter">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<div class="px-space-lg py-space-md border-b border-outline-variant flex flex-wrap items-center justify-between gap-2">
+<h2 class="font-label-md text-label-md uppercase text-on-surface font-semibold">Integrated Repositories</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Included as git submodules under repos/</span>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-outline-variant">
+<!-- PHREEQC -->
+<div class="p-space-lg flex flex-col gap-3" id="repo-phreeqc">
+<div class="flex flex-wrap items-start justify-between gap-2">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">USGS PHREEQC v3</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">repos/phreeqc3 · phreeqc-dev/phreeqc3 · commit ad051df</p>
+</div>
+<span class="px-2 py-0.5 rounded-lg border font-label-sm text-label-sm uppercase bg-secondary-container text-on-secondary-container border-secondary-fixed-dim">Open source</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface">The simulator uses the Fluorite and Hydroxyapatite phase definitions and the aqueous speciation constants from <span class="font-label-sm text-label-sm">phreeqc.dat</span>. The definitions below are copied from the submodule.</p>
+<pre class="bg-surface-container-low border border-outline-variant rounded-lg p-space-md font-label-sm text-label-sm text-on-surface overflow-x-auto whitespace-pre" id="phreeqc-phases">Loading data/phreeqc-phases.txt…</pre>
+<div class="flex flex-wrap gap-2 pt-1">
+<a class="inline-flex items-center gap-1.5 bg-primary text-on-primary font-body-sm text-body-sm font-medium px-3 py-1.5 rounded-lg hover:bg-primary-container" href="https://github.com/qv4rk/chemistry/tree/main/repos/phreeqc3">Open repos/phreeqc3 on GitHub</a>
+<a class="inline-flex items-center gap-1.5 border border-outline-variant bg-surface-container-lowest text-on-surface font-body-sm text-body-sm font-medium px-3 py-1.5 rounded-lg hover:bg-surface-container-low" href="data/phreeqc.dat">phreeqc.dat</a>
+<a class="inline-flex items-center gap-1.5 border border-outline-variant bg-surface-container-lowest text-on-surface font-body-sm text-body-sm font-medium px-3 py-1.5 rounded-lg hover:bg-surface-container-low" href="https://github.com/phreeqc-dev/phreeqc3">Upstream source</a>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">GitHub Pages does not expand submodules, so the repository folder is browsed on GitHub. The database copy in <span class="font-label-sm text-label-sm">data/</span> is served directly.</p>
+</div>
+<!-- BrainSand -->
+<div class="p-space-lg flex flex-col gap-3" id="repo-brainsand">
+<div class="flex flex-wrap items-start justify-between gap-2">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">BrainSand</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">repos/BrainSand · gvazram/BrainSand · commit e3963b4 · GPL-3.0</p>
+</div>
+<span class="px-2 py-0.5 rounded-lg border font-label-sm text-label-sm uppercase bg-secondary-container text-on-secondary-container border-secondary-fixed-dim">Open source</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface" id="brainsand-summary">Cross-species RNA-seq reveals active calcification program in vertebrate pineal gland (‘brain-sand’ study).</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">The repository holds salmon transcript quantifications (<span class="font-label-sm text-label-sm">quants/</span>) and the R Markdown analysis (<span class="font-label-sm text-label-sm">analysis_Full.Rmd</span>) behind Figures 1–5: phylogeny, PCA, heatmap, volcano plot, and top genes. It is an analysis project, not a simulator; the figures are shown here for reference alongside the chemical equilibrium results.</p>
+<div class="grid grid-cols-2 md:grid-cols-3 gap-2" id="brainsand-figures">
+<a href="data/brainsand/Figure1_phylogeny.png" target="_blank" rel="noopener"><img class="w-full h-auto border border-outline-variant rounded-lg bg-white" src="data/brainsand/Figure1_phylogeny.png" alt="BrainSand Figure 1: phylogeny" loading="lazy"/></a>
+<a href="data/brainsand/Figure2_PCA.png" target="_blank" rel="noopener"><img class="w-full h-auto border border-outline-variant rounded-lg bg-white" src="data/brainsand/Figure2_PCA.png" alt="BrainSand Figure 2: PCA" loading="lazy"/></a>
+<a href="data/brainsand/Figure3_heatmap.png" target="_blank" rel="noopener"><img class="w-full h-auto border border-outline-variant rounded-lg bg-white" src="data/brainsand/Figure3_heatmap.png" alt="BrainSand Figure 3: heatmap" loading="lazy"/></a>
+<a href="data/brainsand/Figure4_volcano.png" target="_blank" rel="noopener"><img class="w-full h-auto border border-outline-variant rounded-lg bg-white" src="data/brainsand/Figure4_volcano.png" alt="BrainSand Figure 4: volcano plot" loading="lazy"/></a>
+<a href="data/brainsand/Figure5_top10genes.png" target="_blank" rel="noopener"><img class="w-full h-auto border border-outline-variant rounded-lg bg-white" src="data/brainsand/Figure5_top10genes.png" alt="BrainSand Figure 5: top 10 genes" loading="lazy"/></a>
+</div>
+<div class="flex flex-wrap gap-2 pt-1">
+<a class="inline-flex items-center gap-1.5 bg-primary text-on-primary font-body-sm text-body-sm font-medium px-3 py-1.5 rounded-lg hover:bg-primary-container" href="https://github.com/qv4rk/chemistry/tree/main/repos/BrainSand">Open repos/BrainSand on GitHub</a>
+<a class="inline-flex items-center gap-1.5 border border-outline-variant bg-surface-container-lowest text-on-surface font-body-sm text-body-sm font-medium px-3 py-1.5 rounded-lg hover:bg-surface-container-low" href="data/brainsand/README.md">BrainSand README</a>
+<a class="inline-flex items-center gap-1.5 border border-outline-variant bg-surface-container-lowest text-on-surface font-body-sm text-body-sm font-medium px-3 py-1.5 rounded-lg hover:bg-surface-container-low" href="https://github.com/gvazram/BrainSand">Upstream source</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+
+<script src="js/acsf-engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var E = window.ACSF;
+  var defaults = E.DEFAULTS;
+  var STORE_KEY = 'acsf-phreeqc-cache-v1';
+  var memoryCache = {};
+
+  function $(id) { return document.getElementById(id); }
+  var el = {
+    caInput: $('input-ca'), caSlider: $('slider-ca'),
+    fInput: $('input-f'), fSlider: $('slider-f'), fUmol: $('readout-f-umol'),
+    phInput: $('input-ph'), phSlider: $('slider-ph'),
+    tempInput: $('input-temp'), tempSlider: $('slider-temp'),
+    btnRun: $('btn-run'), btnReset: $('btn-reset'), btnTopReset: $('btn-top-reset'),
+    btnExport: $('btn-export-csv'), btnHelp: $('btn-top-help'),
+    siFluorite: $('si-fluorite'), siHap: $('si-hap'),
+    badgeFluorite: $('badge-fluorite'), badgeHap: $('badge-hap'),
+    tblIonic: $('tbl-ionic'),
+    tblFIap: $('tbl-f-iap'), tblFK: $('tbl-f-k'), tblFSi: $('tbl-f-si'),
+    tblHapIap: $('tbl-hap-iap'), tblHapK: $('tbl-hap-k'), tblHapSi: $('tbl-hap-si'),
+    tblPht: $('tbl-pht'),
+    cacheStatus: $('cache-status'), cacheHash: $('cache-hash'),
+    chart: $('si-chart'),
+    curveFluorite: $('curve-fluorite'), curveHap: $('curve-hap'),
+    opGuide: $('op-guide'), markerFluorite: $('marker-fluorite'), markerHap: $('marker-hap')
+  };
+
+  function loadStore() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        var obj = JSON.parse(raw);
+        if (obj && typeof obj === 'object') memoryCache = obj;
+      }
+    } catch (e) { /* storage unavailable; memory cache still works */ }
+  }
+  function saveStore() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(memoryCache)); } catch (e) { /* ignore */ }
+  }
+  loadStore();
+
+  var BADGE_BASE = 'px-2 py-0.5 rounded-lg border font-label-sm text-label-sm uppercase ';
+  function badgeClass(status) {
+    if (status === 'SUPERSATURATED') return BADGE_BASE + 'bg-error-container text-on-error-container border-error/30';
+    if (status === 'UNDERSATURATED') return BADGE_BASE + 'bg-tertiary-fixed text-on-tertiary-fixed-variant border-tertiary-fixed-dim';
+    return BADGE_BASE + 'bg-secondary-container text-on-secondary-container border-secondary-fixed-dim';
+  }
+
+  function formatSI(v) {
+    if (!isFinite(v)) return '—';
+    return (v >= 0 ? '+' : '') + v.toFixed(2);
+  }
+  function fmt(v, d) { return isFinite(v) ? v.toFixed(d) : '—'; }
+
+  function readNumber(input, fallback, min, max) {
+    var v = parseFloat(input.value);
+    if (!isFinite(v)) v = fallback;
+    if (v < min) v = min;
+    if (v > max) v = max;
+    return v;
+  }
+  function readParams() {
+    return {
+      ca: readNumber(el.caInput, defaults.ca, 0.10, 5.00),
+      f: readNumber(el.fInput, defaults.f, 0.00, 5.00),
+      ph: readNumber(el.phInput, defaults.ph, 6.50, 8.00),
+      temp: readNumber(el.tempInput, defaults.temp, 20.0, 42.0)
+    };
+  }
+
+  // Returns { result, cached } . cached is true when this normalized input set was already stored.
+  function getResult(p) {
+    var k = E.cacheKey(p.ca, p.f, p.ph, p.temp);
+    if (Object.prototype.hasOwnProperty.call(memoryCache, k.key)) {
+      return { result: memoryCache[k.key], cached: true, hash: k.hash };
+    }
+    var r = E.solve(p.ca, p.f, p.ph, p.temp);
+    var stored = {
+      ionicStrength: r.ionicStrength,
+      logIAPFluorite: r.logIAPFluorite, logKFluorite: r.logKFluorite, siFluorite: r.siFluorite,
+      logIAPHAP: r.logIAPHAP, logKHAP: r.logKHAP, siHAP: r.siHAP,
+      statusFluorite: r.statusFluorite, statusHAP: r.statusHAP
+    };
+    memoryCache[k.key] = stored;
+    saveStore();
+    return { result: stored, cached: false, hash: k.hash };
+  }
+
+  var lastRun = null;
+
+  // Chart geometry. Plot area x 64..730, y 20..232.
+  var X0 = 64, X1 = 730, Y0 = 20, Y1 = 232;
+  var F_MIN = 0.01, F_MAX = 5.0;
+  function fToX(f) {
+    var fc = Math.min(Math.max(f, 0), F_MAX);
+    return X0 + (fc / F_MAX) * (X1 - X0);
+  }
+
+  function drawChart(p, res) {
+    var pts = [];
+    var n = 80;
+    var lo = Math.log10(F_MIN), hi = Math.log10(F_MAX);
+    for (var i = 0; i <= n; i++) {
+      var f = Math.pow(10, lo + (hi - lo) * i / n);
+      var r = E.solve(p.ca, f, p.ph, p.temp);
+      pts.push({ f: f, sF: r.siFluorite, sH: r.siHAP });
+    }
+    var vals = [0];
+    pts.forEach(function (q) { vals.push(q.sF, q.sH); });
+    vals.push(res.siFluorite, res.siHAP);
+    vals = vals.filter(isFinite);
+    var yMax = Math.max.apply(null, vals), yMin = Math.min.apply(null, vals);
+    // Keep the Stitch scale (-5 to +3) unless the curves fall outside it.
+    yMax = Math.max(3, Math.ceil(yMax + 0.5));
+    yMin = Math.min(-5, Math.floor(yMin - 0.5));
+    function siToY(si) {
+      var y = Y0 + ((yMax - si) / (yMax - yMin)) * (Y1 - Y0);
+      return Math.max(Y0, Math.min(Y1, y));
+    }
+
+    var dF = '', dH = '';
+    pts.forEach(function (q, i) {
+      var x = fToX(q.f).toFixed(1);
+      dF += (i ? ' L ' : 'M ') + x + ' ' + siToY(q.sF).toFixed(1);
+      dH += (i ? ' L ' : 'M ') + x + ' ' + siToY(q.sH).toFixed(1);
+    });
+    el.curveFluorite.setAttribute('d', dF);
+    el.curveHap.setAttribute('d', dH);
+
+    var opX = fToX(p.f).toFixed(1);
+    el.opGuide.setAttribute('x1', opX);
+    el.opGuide.setAttribute('x2', opX);
+    el.markerFluorite.setAttribute('cx', opX);
+    el.markerFluorite.setAttribute('cy', siToY(res.siFluorite).toFixed(1));
+    el.markerHap.setAttribute('cx', opX);
+    el.markerHap.setAttribute('cy', siToY(res.siHAP).toFixed(1));
+
+    // Equilibrium line and axis labels follow the scale.
+    var svg = el.chart;
+    var eqY = siToY(0);
+    var eqLines = svg.querySelectorAll('line[stroke-dasharray="5,4"]');
+    eqLines.forEach(function (ln) { ln.setAttribute('y1', eqY.toFixed(1)); ln.setAttribute('y2', eqY.toFixed(1)); });
+    var eqText = Array.prototype.find.call(svg.querySelectorAll('text'), function (t) { return t.textContent.indexOf('SI = 0.0') >= 0; });
+    if (eqText) eqText.setAttribute('y', (eqY - 5).toFixed(1));
+
+    var yGroup = svg.querySelector('g[text-anchor="end"]');
+    if (yGroup) {
+      var ticks = [];
+      var span = yMax - yMin;
+      var step = span <= 10 ? 1 : (span <= 20 ? 2 : 5);
+      for (var v = Math.ceil(yMin / step) * step; v <= yMax; v += step) ticks.push(v);
+      yGroup.innerHTML = ticks.map(function (v) {
+        var label = (v > 0 ? '+' : '') + v.toFixed(1);
+        return '<text x="56" y="' + (siToY(v) + 4).toFixed(1) + '">' + label + '</text>';
+      }).join('');
+    }
+    var grids = svg.querySelectorAll('g[stroke="#e6eeff"]')[0];
+    if (grids) {
+      var lines = '';
+      var span2 = yMax - yMin;
+      var step2 = span2 <= 10 ? 1 : (span2 <= 20 ? 2 : 5);
+      for (var g = Math.ceil(yMin / step2) * step2; g <= yMax; g += step2) {
+        var gy = siToY(g).toFixed(1);
+        lines += '<line x1="64" x2="730" y1="' + gy + '" y2="' + gy + '"></line>';
+      }
+      grids.innerHTML = lines;
+    }
+  }
+
+  function render(p, runRequested) {
+    el.fUmol.textContent = (p.f * 1000 / 18.9984).toFixed(2) + ' µmol/L';
+    var got = getResult(p);
+    var res = got.result;
+    // Live updates while editing are always computed or looked up; the badge reports
+    // whether this exact input set was already in the cache before this call.
+    el.cacheStatus.textContent = got.cached ? 'Served from Cache' : 'Computed Live';
+    el.cacheHash.textContent = '· #' + got.hash.slice(0, 6) + ' · ' + p.temp.toFixed(1) + '°C';
+
+    el.siFluorite.textContent = formatSI(res.siFluorite);
+    el.siHap.textContent = formatSI(res.siHAP);
+    el.badgeFluorite.textContent = res.statusFluorite;
+    el.badgeFluorite.className = badgeClass(res.statusFluorite);
+    el.badgeHap.textContent = res.statusHAP;
+    el.badgeHap.className = badgeClass(res.statusHAP);
+
+    el.tblIonic.textContent = fmt(res.ionicStrength, 4) + ' mol/kgw';
+    el.tblFIap.textContent = fmt(res.logIAPFluorite, 2);
+    el.tblFK.textContent = fmt(res.logKFluorite, 2);
+    el.tblFSi.textContent = formatSI(res.siFluorite);
+    el.tblHapIap.textContent = fmt(res.logIAPHAP, 2);
+    el.tblHapK.textContent = fmt(res.logKHAP, 2);
+    el.tblHapSi.textContent = formatSI(res.siHAP);
+    el.tblPht.textContent = 'pH ' + p.ph.toFixed(2) + ' · ' + p.temp.toFixed(1) + ' °C';
+
+    drawChart(p, res);
+    lastRun = { p: p, res: res, hash: got.hash, cached: got.cached };
+  }
+
+  function bindPair(input, slider) {
+    input.addEventListener('input', function () {
+      slider.value = input.value;
+      render(readParams(), false);
+    });
+    slider.addEventListener('input', function () {
+      input.value = slider.value;
+      render(readParams(), false);
+    });
+    input.addEventListener('change', function () {
+      var p = readParams();
+      input.value = (input === el.tempInput) ? p.temp.toFixed(1) : (input === el.caInput || input === el.phInput ? (input === el.caInput ? p.ca : p.ph).toFixed(2) : p.f.toFixed(2));
+      slider.value = input.value;
+      render(readParams(), false);
+    });
+  }
+  bindPair(el.caInput, el.caSlider);
+  bindPair(el.fInput, el.fSlider);
+  bindPair(el.phInput, el.phSlider);
+  bindPair(el.tempInput, el.tempSlider);
+
+  function resetAll() {
+    el.caInput.value = el.caSlider.value = defaults.ca.toFixed(2);
+    el.fInput.value = el.fSlider.value = defaults.f.toFixed(2);
+    el.phInput.value = el.phSlider.value = defaults.ph.toFixed(2);
+    el.tempInput.value = el.tempSlider.value = defaults.temp.toFixed(1);
+    render(readParams(), true);
+  }
+
+  el.btnRun.addEventListener('click', function () { render(readParams(), true); });
+  el.btnReset.addEventListener('click', resetAll);
+  el.btnTopReset.addEventListener('click', resetAll);
+  if (el.btnHelp) el.btnHelp.addEventListener('click', function () {
+    var target = document.getElementById('repos');
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+  });
+
+  el.btnExport.addEventListener('click', function () {
+    if (!lastRun) render(readParams(), false);
+    var p = lastRun.p, r = lastRun.res;
+    var rows = [
+      ['Parameter', 'Value', 'Unit'],
+      ['Calcium (Ca2+)', p.ca.toFixed(2), 'mmol/L'],
+      ['Fluoride (F-)', p.f.toFixed(2), 'mg/L'],
+      ['Fluoride (F-)', (p.f * 1000 / 18.9984).toFixed(2), 'umol/L'],
+      ['pH', p.ph.toFixed(2), 'pH'],
+      ['Temperature', p.temp.toFixed(1), 'C'],
+      ['Background Na+', '145', 'mmol/kgw'],
+      ['Background K+', '3.0', 'mmol/kgw'],
+      ['Background Mg2+', '0.8', 'mmol/kgw'],
+      ['Background Cl-', '125', 'mmol/kgw'],
+      ['Background HCO3-', '24', 'mmol/kgw'],
+      ['Background total P', '0.5', 'mmol/kgw'],
+      ['Ionic strength', fmt(r.ionicStrength, 4), 'mol/kgw'],
+      ['Fluorite log IAP', fmt(r.logIAPFluorite, 3), ''],
+      ['Fluorite log K(T)', fmt(r.logKFluorite, 3), ''],
+      ['Fluorite SI', fmt(r.siFluorite, 3), ''],
+      ['Fluorite status', r.statusFluorite, ''],
+      ['Hydroxyapatite log IAP', fmt(r.logIAPHAP, 3), ''],
+      ['Hydroxyapatite log K(T)', fmt(r.logKHAP, 3), ''],
+      ['Hydroxyapatite SI', fmt(r.siHAP, 3), ''],
+      ['Hydroxyapatite status', r.statusHAP, ''],
+      ['Cache key', lastRun.hash, ''],
+      ['Cache status', lastRun.cached ? 'Served from Cache' : 'Computed Live', '']
+    ];
+    var csv = rows.map(function (row) { return row.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'acsf_caf2_equilibrium.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  // Reference text from the copied database excerpt and BrainSand README.
+  function loadText(url, id) {
+    if (!window.fetch) return;
+    fetch(url).then(function (r) { return r.ok ? r.text() : Promise.reject(r.status); }).then(function (t) {
+      var node = $(id);
+      if (node) node.textContent = t.trim();
+    }).catch(function () { /* keep the fallback text */ });
+  }
+  loadText('data/phreeqc-phases.txt', 'phreeqc-phases');
+  loadText('data/brainsand/README.md', 'brainsand-summary');
+
+  render(readParams(), false);
+})();
+</script>
+</body></html>

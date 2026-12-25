@@ -1,0 +1,6 @@
+[submodule "repos/phreeqc3"]
+	path = repos/phreeqc3
+	url = https://github.com/phreeqc-dev/phreeqc3
+[submodule "repos/BrainSand"]
+	path = repos/BrainSand
+	url = https://github.com/gvazram/BrainSand
