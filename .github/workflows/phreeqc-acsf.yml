@@ -1,0 +1,61 @@
+name: PHREEQC aCSF equilibrium
+
+on:
+  workflow_dispatch:
+    inputs:
+      ca_mmol:
+        description: Calcium (mmol/kgw)
+        required: true
+        default: "1.20"
+      f_mgl:
+        description: Fluoride (mg/kgw)
+        required: true
+        default: "0.05"
+      ph:
+        description: pH
+        required: true
+        default: "7.32"
+      temp_c:
+        description: Temperature (C)
+        required: true
+        default: "37.0"
+
+permissions:
+  contents: write
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y cmake g++ make
+
+      - name: Build PHREEQC from repos/phreeqc3
+        run: |
+          cmake -S repos/phreeqc3 -B /tmp/phreeqc-build -DCMAKE_BUILD_TYPE=Release
+          cmake --build /tmp/phreeqc-build -j"$(nproc)"
+
+      - name: Run or reuse cached result
+        env:
+          CA_MMOL: ${{ inputs.ca_mmol }}
+          F_MGL: ${{ inputs.f_mgl }}
+          PH: ${{ inputs.ph }}
+          TEMP_C: ${{ inputs.temp_c }}
+        run: python3 .github/workflows/phreeqc_acsf.py
+
+      - name: Save cache to the repository
+        run: |
+          if git diff --quiet -- cache/results.json && git ls-files --error-unmatch cache/results.json >/dev/null 2>&1; then
+            echo "Cache unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cache/results.json
+          git commit -m "Cache PHREEQC aCSF result"
+          git push
